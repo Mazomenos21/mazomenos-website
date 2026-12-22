@@ -472,6 +472,30 @@ const SolarSystemScene = () => (
 
 const TechSolarSystem = () => {
     const [isReady, setIsReady] = useState(false);
+    const [shouldRender, setShouldRender] = useState(false);
+    const canvasWrapRef = useRef<HTMLDivElement>(null);
+
+    // Don't initialise WebGL / load planet textures until the section is
+    // near the viewport: an always-running off-screen render loop burns
+    // main-thread time during initial page load.
+    useEffect(() => {
+        const el = canvasWrapRef.current;
+        if (!el || typeof IntersectionObserver === "undefined") {
+            setShouldRender(true);
+            return;
+        }
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setShouldRender(true);
+                    observer.disconnect();
+                }
+            },
+            {rootMargin: "400px"}
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
 
     return (
         <section id="techstack" className="section-padding">
@@ -492,6 +516,7 @@ const TechSolarSystem = () => {
                 </motion.div>
 
                 <motion.div
+                    ref={canvasWrapRef}
                     initial={{opacity: 0, scale: 0.95}}
                     whileInView={{opacity: 1, scale: 1}}
                     viewport={{once: true}}
@@ -499,15 +524,17 @@ const TechSolarSystem = () => {
                     className="relative w-full rounded-2xl overflow-hidden glass"
                     style={{height: "600px"}}
                 >
-                    <Canvas
-                        camera={{position: [0, 14, 20], fov: 48}}
-                        gl={{antialias: true, powerPreference: "high-performance", alpha: false}}
-                        dpr={[1, 1.5]}
-                        onCreated={() => setIsReady(true)}
-                        style={{width: "100%", height: "100%"}}
-                    >
-                        <SolarSystemScene/>
-                    </Canvas>
+                    {shouldRender && (
+                        <Canvas
+                            camera={{position: [0, 14, 20], fov: 48}}
+                            gl={{antialias: true, powerPreference: "high-performance", alpha: false}}
+                            dpr={[1, 1.5]}
+                            onCreated={() => setIsReady(true)}
+                            style={{width: "100%", height: "100%"}}
+                        >
+                            <SolarSystemScene/>
+                        </Canvas>
+                    )}
 
                     {!isReady && (
                         <div className="absolute inset-0 flex items-center justify-center bg-card">
