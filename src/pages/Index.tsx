@@ -4,28 +4,34 @@ import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
 import ProjectsSection from "@/components/ProjectsSection";
 import ContactSection from "@/components/ContactSection";
+import { useLanguage } from "@/lib/i18n";
 
 const TechSolarSystem = lazy(() => import("@/components/TechSolarSystem"));
 
-const TechStackPlaceholder = () => (
-  <section id="techstack" className="section-padding">
-    <div className="max-w-7xl mx-auto">
-      <h2 className="text-3xl md:text-4xl font-bold mb-2">
-        Tech <span className="text-gradient">Stack</span>
-      </h2>
-      <div className="w-16 h-1 bg-primary rounded-full mb-4" />
-      <p className="text-muted-foreground mb-8 text-sm">
-        Explore my tech universe — drag to rotate, scroll to zoom
-      </p>
-      <div
-        className="relative w-full rounded-2xl overflow-hidden glass flex items-center justify-center"
-        style={{ height: "600px" }}
-      >
-        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+const TechStackPlaceholder = () => {
+  const { t } = useLanguage();
+  return (
+    <section id="techstack" className="section-padding border-b border-border">
+      <div className="max-w-7xl mx-auto">
+        <p className="font-mono text-xs text-primary tracking-[0.16em] uppercase mb-2">
+          02 / {t.nav.techStack}
+        </p>
+        <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
+          {t.tech.titleStart} {t.tech.titleHighlight}
+        </h2>
+        <p className="text-muted-foreground mb-8 text-sm">
+          {t.tech.subtitle}
+        </p>
+        <div
+          className="relative w-full rounded-lg overflow-hidden bg-[#09090b] border border-border flex items-center justify-center"
+          style={{ height: "600px" }}
+        >
+          <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+        </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 const DeferredTechSolarSystem = () => {
   const containerRef = useRef<HTMLDivElement>(null);

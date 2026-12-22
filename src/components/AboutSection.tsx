@@ -1,45 +1,51 @@
 import { motion } from "framer-motion";
 import { User, BookOpen, Globe } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 const AboutSection = () => {
+  const { t } = useLanguage();
+
   return (
-    <section id="about" className="section-padding">
+    <section id="about" className="section-padding border-b border-border">
       <div className="max-w-4xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.45 }}
+          className="mb-10"
         >
-          <h2 className="text-3xl md:text-4xl font-bold mb-2">
-            About <span className="text-gradient">Me</span>
+          <p className="font-mono text-xs text-primary tracking-[0.16em] uppercase mb-2">
+            01 / {t.nav.about}
+          </p>
+          <h2 className="text-3xl md:text-4xl font-bold text-foreground">
+            {t.about.titleStart} {t.about.titleHighlight}
           </h2>
-          <div className="w-16 h-1 bg-primary rounded-full mb-10" />
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="glass rounded-2xl p-8 md:p-10"
+          transition={{ duration: 0.45, delay: 0.1 }}
+          className="bg-card border border-border rounded-lg p-7 md:p-10"
         >
           <p className="text-muted-foreground leading-relaxed text-base md:text-lg mb-8">
-            I'm Stiven Mazo, a computer engineer from Medellín, Colombia. I have a solid technical foundation built through formal training in software development, a degree in Computer Engineering, and multiple certifications from platforms such as Udemy, SENA, and Coursera. I'm guided by strong personal principles—responsibility, respect, humility—and by a genuine passion for continuous learning. I stay consistently engaged with the latest trends, tools, and advancements in technology. Additionally, I have a strong command of the English language and continue to refine it to reach professional fluency.
+            {t.about.bio}
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6 border-t border-border">
             {[
-              { icon: User, label: "Profile", value: "Fullstack - Data Analyst - DevOps" },
-              { icon: BookOpen, label: "Education", value: "Computer Engineering" },
-              { icon: Globe, label: "Languages", value: "Español · English" },
+              { icon: User, label: t.about.profileLabel, value: t.about.profileValue },
+              { icon: BookOpen, label: t.about.educationLabel, value: t.about.educationValue },
+              { icon: Globe, label: t.about.languagesLabel, value: t.about.languagesValue },
             ].map((item) => (
-              <div key={item.label} className="flex items-center gap-3 p-4 rounded-xl bg-secondary/50">
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <item.icon className="w-5 h-5 text-primary" />
-                </div>
+              <div key={item.label} className="flex items-start gap-3">
+                <item.icon className="w-4 h-4 text-primary shrink-0 mt-1" aria-hidden="true" />
                 <div>
-                  <p className="text-xs text-muted-foreground">{item.label}</p>
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground mb-0.5">
+                    {item.label}
+                  </p>
                   <p className="text-sm font-medium text-foreground">{item.value}</p>
                 </div>
               </div>

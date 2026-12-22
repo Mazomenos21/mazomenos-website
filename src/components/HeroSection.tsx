@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Github, Linkedin, MapPin, GraduationCap } from "lucide-react";
+import { Github, Linkedin, MapPin, GraduationCap, ArrowDown } from "lucide-react";
 import avatarImg from "@/assets/avatar.jpg";
+import { useLanguage } from "@/lib/i18n";
 
 const HeroSection = () => {
-  // Estado para controlar el lightbox (imagen ampliada)
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const imageRef = useRef<HTMLImageElement | null>(null);
 
-  // Evitar scroll del body cuando el modal está abierto
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -21,7 +21,6 @@ const HeroSection = () => {
     };
   }, [isOpen]);
 
-  // Cerrar con Escape (si estamos en fullscreen, salir del fullscreen primero)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -32,117 +31,116 @@ const HeroSection = () => {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [isFullscreen]);
-  const githubRef = useRef(null);
-  const linkedinRef = useRef(null);
 
-  // Asegurarse de resetear fullscreen cuando cerramos el modal
   const handleClose = () => {
     setIsFullscreen(false);
     setIsOpen(false);
   };
 
   return (
-    <section id="hero" className="relative min-h-screen flex items-center justify-center section-padding overflow-hidden">
-      {/* Background grid */}
-      <div className="absolute inset-0 opacity-[0.03]" style={{
-        backgroundImage: `linear-gradient(hsl(var(--primary)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--primary)) 1px, transparent 1px)`,
-        backgroundSize: "60px 60px",
-      }} />
-      
-      {/* Glow orb */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full opacity-10"
-        style={{ background: "radial-gradient(circle, hsl(var(--primary)), transparent 70%)" }}
-      />
+    <section
+      id="hero"
+      className="relative min-h-[92vh] flex items-center justify-center px-6 md:px-12 lg:px-24 pt-28 pb-16 border-b border-border"
+    >
+      <div className="max-w-3xl mx-auto w-full text-center">
+        <div className="w-24 h-24 md:w-28 md:h-28 mx-auto mb-8 rounded-full overflow-hidden border border-border">
+          <button
+            type="button"
+            aria-label={t.hero.openAvatarAria}
+            onClick={() => setIsOpen(true)}
+            className="w-full h-full block cursor-zoom-in"
+          >
+            <img
+              ref={imageRef}
+              src={avatarImg}
+              alt="Stiven Mazo"
+              width={112}
+              height={112}
+              decoding="sync"
+              {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
+              className="w-full h-full object-cover"
+            />
+          </button>
+        </div>
 
-      <div className="relative z-10 max-w-4xl mx-auto text-center">
-        <div className="transition-transform duration-500">
-          <div className="w-28 h-28 mx-auto mb-8 rounded-full overflow-hidden glow-border ring-2 ring-primary/30">
-            {/* Hacemos la imagen clicable para abrir el lightbox */}
-            <button
-              aria-label="Abrir imagen en vista ampliada"
-              onClick={() => setIsOpen(true)}
-              className="w-full h-full block"
-              style={{ padding: 0, border: 0, background: 'transparent' }}
-            >
-              <img
-                ref={imageRef}
-                src={avatarImg}
-                alt="Stiven Mazo"
-                width={112}
-                height={112}
-                decoding="sync"
-                {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
-                className="w-full h-full object-cover"
-              />
-            </button>
-          </div>
+        <p className="text-primary font-mono text-xs tracking-[0.18em] uppercase mb-4">
+          {t.hero.greeting}
+        </p>
 
-          <p className="text-primary font-mono text-sm tracking-widest uppercase mb-4">
-            Hi, I'm
-          </p>
+        <h1 className="text-5xl md:text-7xl font-bold mb-6 text-foreground tracking-tight">
+          Stiven Mazo<span className="text-primary">.</span>
+        </h1>
 
-          <h1 className="text-5xl md:text-7xl font-bold mb-4 text-foreground">
-            Stiven <span className="text-gradient">Mazo</span>
-          </h1>
+        <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto mb-8 leading-relaxed">
+          {t.hero.summary}
+        </p>
 
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-6 leading-relaxed">
-            💻 Software Development Fullstack &nbsp;·&nbsp; 📊 Data Analyst &nbsp;·&nbsp;
-            <br/>
-            👷🏻‍♂️ Computer Engineering &nbsp;·&nbsp; 🗺 DevOps & Cloud Engineering
-          </p>
-
-          <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground mb-10">
-            <span className="flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-primary" />
-              Medellín, Colombia
+        <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground mb-10">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+              {t.hero.location}
             </span>
-            <span className="flex items-center gap-1.5">
-              <GraduationCap className="w-4 h-4 text-primary" />
+            <span className="hidden sm:inline text-border">·</span>
+            <span className="inline-flex items-center gap-1.5">
+              <GraduationCap className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
               <a
                 href="https://www.politecnicojic.edu.co/"
                 target="_blank"
                 rel="noopener noreferrer"
+                className="hover:text-foreground transition-colors"
               >
-                Politécnico Colombiano Jaime Isaza Cadavid
+                {t.hero.undergrad}
               </a>
             </span>
           </div>
 
-          <div className="flex items-center justify-center gap-4">
-            <a
-              href="https://github.com/Mazomenos21"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-secondary text-secondary-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300 font-medium"
-            >
-              <Github className="w-5 h-5" ref={githubRef}/>
-              GitHub
-            </a>
-            <a
-              href="https://www.linkedin.com/in/stiven-mazo-87040a207/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-all duration-300 font-medium"
-            >
-              <Linkedin className="w-5 h-5" ref={linkedinRef}/>
-              LinkedIn
-            </a>
-          </div>
+          <a
+            href="https://www.uniminuto.edu/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex flex-wrap items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <span>{t.hero.specialization}</span>
+            <span className="text-border">·</span>
+            <span className="text-foreground font-medium">{t.hero.specializationUniversity}</span>
+            <span className="font-mono text-xs text-primary">({t.hero.specializationBadge})</span>
+          </a>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="https://github.com/Mazomenos21"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded border border-border bg-card text-foreground hover:border-primary/60 hover:text-primary transition-colors text-sm font-medium"
+          >
+            <Github className="w-4 h-4" aria-hidden="true" />
+            GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/stiven-mazo-87040a207/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded bg-primary text-primary-foreground hover:opacity-90 transition-opacity text-sm font-semibold"
+          >
+            <Linkedin className="w-4 h-4" aria-hidden="true" />
+            LinkedIn
+          </a>
+        </div>
+
+        <div className="mt-14 flex justify-center">
+          <a
+            href="#about"
+            aria-label={t.nav.about}
+            className="text-muted-foreground hover:text-primary transition-colors p-2"
+          >
+            <ArrowDown className="w-4 h-4" aria-hidden="true" />
+          </a>
         </div>
       </div>
 
-      {/* Scroll indicator */}
-      <motion.div
-        animate={{ y: [0, 10, 0] }}
-        transition={{ duration: 2, repeat: Infinity }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2"
-      >
-        <div className="w-6 h-10 rounded-full border-2 border-muted-foreground/30 flex items-start justify-center p-1.5">
-          <div className="w-1.5 h-3 rounded-full bg-primary animate-pulse-glow" />
-        </div>
-      </motion.div>
-
-      {/* Lightbox / modal para la imagen expandida */}
+      {/* Lightbox modal */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -154,42 +152,41 @@ const HeroSection = () => {
             aria-modal={true}
             role="dialog"
             onClick={(e) => {
-              // Si estamos en fullscreen, al hacer click fuera minimizamos; si no, cerramos el modal
               if (e.target === e.currentTarget) {
                 if (isFullscreen) setIsFullscreen(false);
                 else handleClose();
               }
             }}
           >
-            {/* Overlay */}
-            <div className="absolute inset-0 bg-black/60" />
+            <div className="absolute inset-0 bg-black/75" />
 
-            {/* Contenedor de la imagen con animación */}
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 260, damping: 30 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              transition={{ duration: 0.2 }}
               className={
-                "relative mx-4 rounded-lg overflow-hidden shadow-2xl z-10 " +
+                "relative mx-4 rounded-lg overflow-hidden border border-border z-10 " +
                 (isFullscreen
-                  ? "fixed inset-0 m-0 flex items-center justify-center bg-black"
+                  ? "fixed inset-0 m-0 flex items-center justify-center bg-black rounded-none border-0"
                   : "max-w-[90vw] max-h-[90vh] w-auto")
               }
             >
               <div className="absolute top-4 right-4 z-20 flex gap-2">
                 <button
-                  aria-label={isFullscreen ? "Minimizar imagen" : "Expandir imagen"}
+                  type="button"
+                  aria-label={isFullscreen ? t.hero.minimizeAvatarAria : t.hero.expandAvatarAria}
                   onClick={() => setIsFullscreen((s) => !s)}
-                  className="bg-white/10 hover:bg-white/20 text-white rounded-full p-2"
+                  className="bg-black/60 hover:bg-black/80 text-white border border-white/20 rounded px-2.5 py-1 text-sm"
                 >
                   {isFullscreen ? "▣" : "▢"}
                 </button>
 
                 <button
-                  aria-label="Cerrar vista ampliada"
+                  type="button"
+                  aria-label={t.hero.closeAvatarAria}
                   onClick={handleClose}
-                  className="bg-white/10 hover:bg-white/20 text-white rounded-full p-2"
+                  className="bg-black/60 hover:bg-black/80 text-white border border-white/20 rounded px-2.5 py-1 text-sm"
                 >
                   ×
                 </button>
@@ -202,11 +199,8 @@ const HeroSection = () => {
                   "bg-black " +
                   (isFullscreen ? "w-full h-full object-cover" : "w-full h-full object-contain max-h-[80vh]")
                 }
-                onClick={() => {
-                  // Dentro del modal, un click alterna entre expandir/minimizar en lugar de cerrar
-                  setIsFullscreen((s) => !s);
-                }}
-                style={{ cursor: isFullscreen ? 'zoom-out' : 'zoom-in' }}
+                onClick={() => setIsFullscreen((s) => !s)}
+                style={{ cursor: isFullscreen ? "zoom-out" : "zoom-in" }}
               />
             </motion.div>
           </motion.div>
