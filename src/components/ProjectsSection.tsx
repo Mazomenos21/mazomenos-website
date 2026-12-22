@@ -66,9 +66,10 @@ const ProjectsSection = () => {
                                         href={project.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
+                                        aria-label={`Open ${project.name} repository on GitHub`}
                                         className="text-muted-foreground hover:text-primary transition-colors"
                                     >
-                                        <ExternalLink className="w-5 h-5"/>
+                                        <ExternalLink className="w-5 h-5" aria-hidden="true"/>
                                     </a>
                                 </div>
 
@@ -104,9 +105,10 @@ const ProjectsSection = () => {
                                     href={project.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    aria-label={`View source code for ${project.name} on GitHub`}
                                     className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
                                 >
-                                    <Github className="w-3.5 h-3.5"/>
+                                    <Github className="w-3.5 h-3.5" aria-hidden="true"/>
                                     View Code
                                 </a>
                             </div>

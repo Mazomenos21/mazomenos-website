@@ -138,8 +138,8 @@ const OrbitRing = ({radius, color}: { radius: number; color: string }) => {
 // pero sin necesitar un framebuffer extra ni ninguna dependencia extra.
 // ---------------------------------------------------------------------------
 
-const useGlowTexture = () =>
-    useMemo(() => {
+const useGlowTexture = () => {
+    const tex = useMemo(() => {
         const size = 128;
         const canvas = document.createElement("canvas");
         canvas.width = size;
@@ -151,10 +151,19 @@ const useGlowTexture = () =>
         g.addColorStop(1, "rgba(255,255,255,0.0)");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, size, size);
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.needsUpdate = true;
-        return tex;
+        const canvasTex = new THREE.CanvasTexture(canvas);
+        canvasTex.needsUpdate = true;
+        return canvasTex;
     }, []);
+
+    useEffect(() => {
+        return () => {
+            tex.dispose();
+        };
+    }, [tex]);
+
+    return tex;
+};
 
 // ---------------------------------------------------------------------------
 // SVG TEXTURE — rasteriza SVG a CanvasTexture (Three.js TextureLoader no
@@ -220,16 +229,16 @@ interface TechPlanetProps {
     angle: number;
     color: string;
     size: number;
+    glowTex: THREE.Texture;
 }
 
-const TechPlanet = ({name, logo, radius, angle, color, size}: TechPlanetProps) => {
+const TechPlanet = ({name, logo, radius, angle, color, size, glowTex}: TechPlanetProps) => {
     const groupRef = useRef<THREE.Group>(null);
     const glowRef = useRef<THREE.Mesh>(null);
     const initialAngle = useRef(angle);
     const speed = 0.28 / Math.sqrt(radius); // 3ª ley de Kepler
 
     const logoTex = useSVGTexture(logo);
-    const glowTex = useGlowTexture();
     const glowColor = useMemo(() => new THREE.Color(color), [color]);
 
     useFrame(({clock}) => {
@@ -288,16 +297,16 @@ const TechPlanet = ({name, logo, radius, angle, color, size}: TechPlanetProps) =
             )}
 
             {/* Etiqueta del planeta */}
-            <Text
-                position={[0, -size * 1.8, 0]}
-                fontSize={size * 0.5}
-                color={color}
-                anchorX="center"
-                anchorY="top"
-                billboard
-            >
-                {name}
-            </Text>
+            <Billboard position={[0, -size * 1.8, 0]}>
+                <Text
+                    fontSize={size * 0.5}
+                    color={color}
+                    anchorX="center"
+                    anchorY="top"
+                >
+                    {name}
+                </Text>
+            </Billboard>
         </group>
     );
 };
@@ -306,10 +315,10 @@ const TechPlanet = ({name, logo, radius, angle, color, size}: TechPlanetProps) =
 // SUN (mejorado) — superficie animada con ShaderMaterial + corona aditiva
 // ---------------------------------------------------------------------------
 
-const Sun = () => {
+const Sun = ({glowTex}: { glowTex: THREE.Texture }) => {
     const coreRef = useRef<THREE.Mesh>(null);
     const coronaRef = useRef<THREE.Mesh>(null);
-    const glowTex = useGlowTexture();
+    const coronaColor = useMemo(() => new THREE.Color('#ffb86b'), []);
 
     // Shader material para simular la superficie solar
     const shaderMat = useMemo(() => {
@@ -381,6 +390,12 @@ const Sun = () => {
         });
     }, []);
 
+    useEffect(() => {
+        return () => {
+            shaderMat.dispose();
+        };
+    }, [shaderMat]);
+
     useFrame(({clock}) => {
         const t = clock.getElapsedTime();
         // animaciones: rotación lenta y actualizar tiempo del shader
@@ -408,7 +423,7 @@ const Sun = () => {
                     <planeGeometry args={[18, 18]} />
                     <meshBasicMaterial
                         map={glowTex}
-                        color={new THREE.Color('#ffb86b')}
+                        color={coronaColor}
                         transparent
                         blending={THREE.AdditiveBlending}
                         depthWrite={false}
@@ -426,45 +441,50 @@ const Sun = () => {
 // SCENE
 // ---------------------------------------------------------------------------
 
-const SolarSystemScene = () => (
-    <>
-        <ambientLight intensity={0.1}/>
-        <Stars radius={120} depth={60} count={5000} factor={3} saturation={0} fade speed={0.5}/>
-        <Sun/>
+const SolarSystemScene = () => {
+    const glowTex = useGlowTexture();
 
-        {Object.entries(techData).map(([category, data], catIdx) => (
-            <group key={category} rotation={[data.orbitTilt, catIdx * 0.35, 0]}>
-                <OrbitRing radius={data.radius} color={data.color}/>
-                {data.items.map((tech, i) => {
-                    const size = 0.3 + ((i * 13 + catIdx * 7) % 10) / 10 * 0.2;
-                    return (
-                        <TechPlanet
-                            key={tech.name}
-                            name={tech.name}
-                            logo={tech.logo}
-                            radius={data.radius}
-                            angle={(i / data.items.length) * Math.PI * 2}
-                            color={data.color}
-                            size={size}
-                        />
-                    );
-                })}
-            </group>
-        ))}
+    return (
+        <>
+            <ambientLight intensity={0.1}/>
+            <Stars radius={120} depth={60} count={5000} factor={3} saturation={0} fade speed={0.5}/>
+            <Sun glowTex={glowTex}/>
 
-        <OrbitControls
-            enableZoom
-            enablePan={false}
-            minDistance={6}
-            maxDistance={28}
-            maxPolarAngle={Math.PI / 1.7}
-            minPolarAngle={Math.PI / 8}
-            autoRotate
-            autoRotateSpeed={0.05}
-            makeDefault
-        />
-    </>
-);
+            {Object.entries(techData).map(([category, data], catIdx) => (
+                <group key={category} rotation={[data.orbitTilt, catIdx * 0.35, 0]}>
+                    <OrbitRing radius={data.radius} color={data.color}/>
+                    {data.items.map((tech, i) => {
+                        const size = 0.3 + ((i * 13 + catIdx * 7) % 10) / 10 * 0.2;
+                        return (
+                            <TechPlanet
+                                key={tech.name}
+                                name={tech.name}
+                                logo={tech.logo}
+                                radius={data.radius}
+                                angle={(i / data.items.length) * Math.PI * 2}
+                                color={data.color}
+                                size={size}
+                                glowTex={glowTex}
+                            />
+                        );
+                    })}
+                </group>
+            ))}
+
+            <OrbitControls
+                enableZoom
+                enablePan={false}
+                minDistance={6}
+                maxDistance={28}
+                maxPolarAngle={Math.PI / 1.7}
+                minPolarAngle={Math.PI / 8}
+                autoRotate
+                autoRotateSpeed={0.05}
+                makeDefault
+            />
+        </>
+    );
+};
 
 // ---------------------------------------------------------------------------
 // EXPORT

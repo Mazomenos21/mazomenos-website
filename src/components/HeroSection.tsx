@@ -76,6 +76,10 @@ const HeroSection = () => {
                 ref={imageRef}
                 src="https://avatars.githubusercontent.com/u/114029629?v=4"
                 alt="Stiven Mazo"
+                width={112}
+                height={112}
+                decoding="async"
+                fetchPriority="high"
                 className="w-full h-full object-cover"
               />
             </button>
@@ -102,7 +106,13 @@ const HeroSection = () => {
             </span>
             <span className="flex items-center gap-1.5">
               <GraduationCap className="w-4 h-4 text-primary" />
-              <a href="https://www.politecnicojic.edu.co/">Politécnico Colombiano Jaime Isaza Cadavid</a>
+              <a
+                href="https://www.politecnicojic.edu.co/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Politécnico Colombiano Jaime Isaza Cadavid
+              </a>
             </span>
           </div>
 
