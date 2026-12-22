@@ -74,11 +74,7 @@ const HeroSection = () => {
             >
               <img
                 ref={imageRef}
-                src="https://avatars.githubusercontent.com/u/114029629?v=4&size=224"
-                srcSet="https://avatars.githubusercontent.com/u/114029629?v=4&size=112 1x, https://avatars.githubusercontent.com/u/114029629?v=4&size=224 2x, https://avatars.githubusercontent.com/u/114029629?v=4&size=336 3x"
-                width={112}
-                height={112}
-                decoding="async"
+                src="https://avatars.githubusercontent.com/u/114029629?v=4"
                 alt="Stiven Mazo"
                 className="w-full h-full object-cover"
               />
@@ -198,11 +194,7 @@ const HeroSection = () => {
               </div>
 
               <img
-                src="https://avatars.githubusercontent.com/u/114029629?v=4&size=512"
-                width={512}
-                height={512}
-                loading="lazy"
-                decoding="async"
+                src="https://avatars.githubusercontent.com/u/114029629?v=4"
                 alt="Stiven Mazo"
                 className={
                   "bg-black " +
