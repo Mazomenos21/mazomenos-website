@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Github, Linkedin, MapPin, GraduationCap } from "lucide-react";
+import avatarImg from "@/assets/avatar.jpg";
 
 const HeroSection = () => {
   // Estado para controlar el lightbox (imagen ampliada)
@@ -54,17 +55,8 @@ const HeroSection = () => {
       />
 
       <div className="relative z-10 max-w-4xl mx-auto text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-            className="w-28 h-28 mx-auto mb-8 rounded-full overflow-hidden glow-border ring-2 ring-primary/30"
-          >
+        <div className="transition-transform duration-500">
+          <div className="w-28 h-28 mx-auto mb-8 rounded-full overflow-hidden glow-border ring-2 ring-primary/30">
             {/* Hacemos la imagen clicable para abrir el lightbox */}
             <button
               aria-label="Abrir imagen en vista ampliada"
@@ -74,16 +66,16 @@ const HeroSection = () => {
             >
               <img
                 ref={imageRef}
-                src="https://avatars.githubusercontent.com/u/114029629?v=4"
+                src={avatarImg}
                 alt="Stiven Mazo"
                 width={112}
                 height={112}
-                decoding="async"
-                fetchPriority="high"
+                decoding="sync"
+                {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
                 className="w-full h-full object-cover"
               />
             </button>
-          </motion.div>
+          </div>
 
           <p className="text-primary font-mono text-sm tracking-widest uppercase mb-4">
             Hi, I'm
@@ -136,7 +128,7 @@ const HeroSection = () => {
               LinkedIn
             </a>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Scroll indicator */}
@@ -204,7 +196,7 @@ const HeroSection = () => {
               </div>
 
               <img
-                src="https://avatars.githubusercontent.com/u/114029629?v=4"
+                src="https://avatars.githubusercontent.com/u/114029629?v=4&s=460"
                 alt="Stiven Mazo"
                 className={
                   "bg-black " +
